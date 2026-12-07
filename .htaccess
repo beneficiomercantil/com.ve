@@ -1,0 +1,39 @@
+# ============================================================================
+# CORE APPLICATION WEB SERVER RULES (Apache / LiteSpeed)
+# ============================================================================
+
+# 1. Deshabilitar listado de directorios
+Options -Indexes -MultiViews
+
+# 2. Bloquear acceso directo a archivos sensibles y de configuracion
+<FilesMatch "(^\.|\.(json|env|sql|log|sh|py|bak|exe|msi|yml|yaml|ini|conf|git|lock|twig|md))$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# 3. Proteger archivos ocultos (.htaccess, .git, etc.)
+<Files ".*">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# 4. Cabeceras de Seguridad y Anti-Cache Globales
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+</IfModule>
+
+# 5. Bloqueo de Scanners, Crawlers y Bots a Nivel de Servidor Web
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloquear User-Agents de automatizacion, crawlers y scanners conocidos
+    RewriteCond %{HTTP_USER_AGENT} (virustotal|netcraft|phishtank|nikto|sqlmap|nmap|masscan|censys|shodan|nuclei|burp|metasploit|acunetix|w3af|havij|nessus|python|requests|curl|wget|puppeteer|selenium|headless|phantomjs|playwright|zgrab|shadowserver|openvas|qualys) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
